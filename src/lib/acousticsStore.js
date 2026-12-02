@@ -15,13 +15,15 @@ function describeFile(path) {
   const m = base.match(/^Clip (\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})$/); // Embers Piano naming
   if (m) {
     const [, y, mo, d, h, mi] = m;
-    return { title: `Clip — ${Number(d)} ${MONTHS[Number(mo) - 1]} ${y}`, when: `${y}-${mo}-${d}T${h}:${mi}`, clock: `${h}:${mi}` };
+    return { title: `Clip — ${Number(d)} ${MONTHS[Number(mo) - 1]} ${y}`, when: `${y}-${mo}-${d}T${h}:${mi}`, clock: `${h}:${mi}`, cover: false };
   }
-  // "song -artist" / "song - artist" → "song — artist"
+  // "song - artist" is a cover of that artist's song → "song — artist";
+  // a name with no artist is one of mine
   const [song, ...artist] = base.split(/\s+-\s*/);
   const clean = (t) => t.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const title = artist.length ? `${clean(song)} — ${clean(artist.join(' '))}` : clean(base);
-  return { title, when: null, clock: null };
+  const cover = artist.length > 0;
+  const title = cover ? `${clean(song)} — ${clean(artist.join(' '))}` : clean(base);
+  return { title, when: null, clock: null, cover };
 }
 
 function readVolume() {
@@ -37,7 +39,7 @@ export const engine = new PianoEngine();
 
 let state = {
   status: 'idle',      // idle | loading | ready | error
-  tracks: [],          // [{ path, title, when, clock, song }]
+  tracks: [],          // [{ path, title, when, clock, cover, song }]
   current: -1,         // index of the track on the piano, -1 = none
   playing: false,
   volume: readVolume(),
@@ -71,7 +73,8 @@ export const acoustics = {
         const buf = await fetch(url).then((r) => r.arrayBuffer());
         return { path, ...describeFile(path), song: parseMidi(buf) };
       }));
-      list.sort((a, b) => (b.when ?? '').localeCompare(a.when ?? '') || a.title.localeCompare(b.title));
+      // my own pieces first, then the covers
+      list.sort((a, b) => a.cover - b.cover || (b.when ?? '').localeCompare(a.when ?? '') || a.title.localeCompare(b.title));
       set({ status: 'ready', tracks: list });
     } catch (e) {
       console.error(e);

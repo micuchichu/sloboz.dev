@@ -2765,3 +2765,29 @@ body:has(.crt-startup) { background: #000; }
 }
 
 @media (prefers-reduced-motion: reduce) { .sw-wip-ship { animation: none; } }
+
+/* covers carry a small tag so they read apart from my own pieces */
+.mini-cover,
+.imm-cover,
+.record-label b {
+  margin-left: 0.6em;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+  color: var(--text-3);
+  border: 1px solid var(--line-strong);
+}
+
+.imm-cover { font-size: 0.5rem; }
+
+/* the title truncates, the tag stays whole */
+.mini-name:has(.mini-cover),
+.imm-title:has(.imm-cover) { display: flex; align-items: baseline; min-width: 0; overflow: visible; }
+.mini-name > span,
+.imm-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-cover,
+.imm-cover { flex: none; }

@@ -12,3 +12,7 @@ and plays them with a built-in piano synth (no audio files needed).
 `Clip 2026-11-22 12-42.mid` are shown as "Clip — 22 Nov 2026" with the time,
 and they're sorted newest first. Any other name is shown as-is, so rename a
 file (e.g. `nocturne-sketch.mid`) to give it a proper title.
+
+**Covers** are named `song - artist.mid` (spaces around the hyphen). They're
+shown as "song — artist", get a photocopied sheet with "Originally by artist",
+and are listed after my own pieces. A name with no artist is one of mine.

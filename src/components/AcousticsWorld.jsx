@@ -92,45 +92,96 @@ const whiteIndex = (n) => {
   return oct * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][pc];
 };
 
+// My own pieces are on warm manuscript paper with a pencilled footnote.
+// Covers are photocopies of a printed score: cool copier paper, toner specks,
+// the dark shadow of the copier lid down one edge, and the page copied a
+// little crooked. Both carry the first bars of the recording itself.
 function sheetTexture(track) {
+  const cover = track.cover;
   return canvasTex(512, 724, (ctx, w, h) => {
+    const ink = cover ? '#161718' : '#211c17';
     // paper
-    ctx.fillStyle = '#efe8d8';
+    ctx.fillStyle = cover ? '#f0f1ee' : '#efe8d8';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 2500; i++) {
-      ctx.fillStyle = `rgba(${Math.random() < 0.5 ? '120,100,70' : '255,255,255'},${Math.random() * 0.05})`;
+      ctx.fillStyle = cover
+        ? `rgba(${Math.random() < 0.5 ? '90,92,95' : '255,255,255'},${Math.random() * 0.04})`
+        : `rgba(${Math.random() < 0.5 ? '120,100,70' : '255,255,255'},${Math.random() * 0.05})`;
       ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
     }
-    const edge = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.75);
-    edge.addColorStop(0, 'rgba(0,0,0,0)');
-    edge.addColorStop(1, 'rgba(90,70,40,0.18)');
-    ctx.fillStyle = edge;
-    ctx.fillRect(0, 0, w, h);
+    if (cover) {
+      // toner specks
+      for (let i = 0; i < 260; i++) {
+        ctx.fillStyle = `rgba(20,20,22,${0.15 + Math.random() * 0.5})`;
+        const r = Math.random() < 0.85 ? 0.6 + Math.random() * 0.9 : 1.5 + Math.random() * 1.5;
+        ctx.beginPath();
+        ctx.arc(Math.random() * w, Math.random() * h, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // the lid's shadow down the left edge, ragged where the original's edge was
+      const lid = ctx.createLinearGradient(0, 0, 34, 0);
+      lid.addColorStop(0, 'rgba(18,18,20,0.92)');
+      lid.addColorStop(0.45, 'rgba(18,18,20,0.55)');
+      lid.addColorStop(1, 'rgba(18,18,20,0)');
+      ctx.fillStyle = lid;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      for (let y = 0; y <= h; y += 12) ctx.lineTo(16 + Math.sin(y * 0.05) * 3 + Math.random() * 4, y);
+      ctx.lineTo(0, h);
+      ctx.fill();
+      ctx.fillRect(0, 0, 10, h);
+    } else {
+      const edge = ctx.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.75);
+      edge.addColorStop(0, 'rgba(0,0,0,0)');
+      edge.addColorStop(1, 'rgba(90,70,40,0.18)');
+      ctx.fillStyle = edge;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // a copy is never quite straight
+    ctx.save();
+    if (cover) {
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-0.016);
+      ctx.translate(-w / 2 + 6, -h / 2 + 2);
+    }
 
     // header
-    ctx.fillStyle = '#211c17';
+    ctx.fillStyle = ink;
     ctx.textAlign = 'center';
-    ctx.font = '400 34px "Instrument Serif", serif';
     const [main, sub] = track.title.split(' — ');
-    ctx.fillText(main, w / 2, 62);
-    ctx.font = '500 12px "JetBrains Mono", monospace';
-    if (sub) ctx.fillText(sub.toUpperCase(), w / 2, 84);
-    ctx.textAlign = 'right';
-    ctx.fillText('sloboz', w - 40, 112);
-    ctx.textAlign = 'left';
-    ctx.fillText('Piano', 40, 112);
+    if (cover) {
+      ctx.font = '700 32px "Instrument Serif", serif';
+      ctx.fillText(main.toUpperCase(), w / 2, 60);
+      ctx.font = 'italic 400 16px "Instrument Serif", serif';
+      if (sub) ctx.fillText(`Originally by ${sub}`, w / 2, 84);
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('arr. sloboz', w - 40, 112);
+      ctx.textAlign = 'left';
+      ctx.fillText('Piano cover', 46, 112);
+    } else {
+      ctx.font = '400 34px "Instrument Serif", serif';
+      ctx.fillText(main, w / 2, 62);
+      ctx.font = '500 12px "JetBrains Mono", monospace';
+      if (sub) ctx.fillText(sub.toUpperCase(), w / 2, 84);
+      ctx.textAlign = 'right';
+      ctx.fillText('sloboz', w - 40, 112);
+      ctx.textAlign = 'left';
+      ctx.fillText('Piano', 40, 112);
+    }
 
     // grand staves
     const SP = 8;                     // line spacing
     const systems = 4, sysH = 112, top0 = 140, x0 = 46, x1 = w - 40;
     const secPerSystem = 5;
     const notes = track.song.notes;
-    ctx.strokeStyle = '#2b2520';
-    ctx.fillStyle = '#211c17';
+    ctx.strokeStyle = cover ? '#1d1e20' : '#2b2520';
+    ctx.fillStyle = ink;
     for (let s = 0; s < systems; s++) {
       const trebleTop = top0 + s * sysH;
       const bassTop = trebleTop + SP * 4 + 26;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = cover ? 1.25 : 1; // copies come out a touch heavier
       for (let i = 0; i < 5; i++) {
         ctx.beginPath(); ctx.moveTo(x0, trebleTop + i * SP); ctx.lineTo(x1, trebleTop + i * SP); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(x0, bassTop + i * SP); ctx.lineTo(x1, bassTop + i * SP); ctx.stroke();
@@ -138,7 +189,7 @@ function sheetTexture(track) {
       // system bracket + barlines
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x0, trebleTop); ctx.lineTo(x0, bassTop + SP * 4); ctx.stroke();
-      ctx.lineWidth = 1;
+      ctx.lineWidth = cover ? 1.25 : 1;
       for (let b = 1; b <= 4; b++) {
         const bx = x0 + 22 + ((x1 - x0 - 22) * b) / 4;
         ctx.beginPath(); ctx.moveTo(bx, trebleTop); ctx.lineTo(bx, bassTop + SP * 4); ctx.stroke();
@@ -165,16 +216,26 @@ function sheetTexture(track) {
       }
     }
 
-    // Footnote, pencilled in at the bottom of the page
-    ctx.save();
-    ctx.translate(w / 2, h - 74);
-    ctx.rotate(-0.025);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#3a2f26';
-    ctx.font = 'italic 400 24px "Instrument Serif", serif';
-    ctx.fillText('idk music theory.', 0, 0);
-    ctx.fillText('this is some random bullshit', 0, 28);
+    if (cover) {
+      // printed page footer, as on the original
+      ctx.font = '400 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('— 1 —', w / 2, h - 46);
+    }
     ctx.restore();
+
+    // Footnote, pencilled in at the bottom of my own pages
+    if (!cover) {
+      ctx.save();
+      ctx.translate(w / 2, h - 74);
+      ctx.rotate(-0.025);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#3a2f26';
+      ctx.font = 'italic 400 24px "Instrument Serif", serif';
+      ctx.fillText('idk music theory.', 0, 0);
+      ctx.fillText('this is some random bullshit', 0, 28);
+      ctx.restore();
+    }
   });
 }
 
@@ -554,7 +615,7 @@ function Sheet({ index, track, total, active, playingIndex, pianoRef, bodies }) 
     v: new THREE.Vector3(), m: new THREE.Matrix4(), up: new THREE.Vector3(0, 1, 0), box: new THREE.Box3(),
     cam: new THREE.Vector3(), fwd: new THREE.Vector3(), right: new THREE.Vector3(), base: new THREE.Vector3(),
     rel: new THREE.Vector3(), home: new THREE.Vector3(), piano: new THREE.Vector3(), push: new THREE.Vector3(),
-    dq: new THREE.Quaternion(), axis: new THREE.Vector3(),
+    dq: new THREE.Quaternion(), axis: new THREE.Vector3(), camPrev: new THREE.Vector3(),
     prev: new THREE.Vector3(), frameVel: new THREE.Vector3(), local: new THREE.Vector3(), inv: new THREE.Quaternion(),
   }), []);
   const flex = useMemo(() => new PaperFlex(index * 1.7), [index]);
@@ -571,8 +632,12 @@ function Sheet({ index, track, total, active, playingIndex, pianoRef, bodies }) 
     // Matte paper: Lambert is purely diffuse, so the stage lights scatter off it
     // instead of leaving a sheen over the notes. A little self-light keeps it
     // readable from any angle, kept under the bloom threshold so ink stays crisp.
-    const front = new THREE.MeshLambertMaterial({ map, color: '#c4beb2', emissiveMap: map, emissive: '#a39d91', emissiveIntensity: 0.3, side: THREE.FrontSide });
-    const back = new THREE.MeshLambertMaterial({ color: '#d9d1c0', side: THREE.FrontSide });
+    // covers are cool white copier paper, my own pieces warm manuscript paper
+    const tone = track.cover
+      ? { color: '#c0c2c3', emissive: '#9ea0a2', back: '#d6d8d8' }
+      : { color: '#c4beb2', emissive: '#a39d91', back: '#d9d1c0' };
+    const front = new THREE.MeshLambertMaterial({ map, color: tone.color, emissiveMap: map, emissive: tone.emissive, emissiveIntensity: 0.3, side: THREE.FrontSide });
+    const back = new THREE.MeshLambertMaterial({ color: tone.back, side: THREE.FrontSide });
     // Both faces bend together, like one sheet of paper (lib/paperBend.js)
     paperMaterial(front, flex.uniforms, 1, SHEET_W / 2, SHEET_H / 2);
     paperMaterial(back, flex.uniforms, -1, SHEET_W / 2, SHEET_H / 2);
@@ -593,6 +658,16 @@ function Sheet({ index, track, total, active, playingIndex, pianoRef, bodies }) 
       tmp.frameVel.set(0, 0, 0);
       g.scale.setScalar(0.001);
       return;
+    }
+    // A sheet takes its spot in front of the viewer, so wait until the camera
+    // has finished flying in; otherwise they all end up off to one side.
+    if (!pos.current) {
+      const moved = tmp.camPrev.distanceToSquared(camera.position);
+      tmp.camPrev.copy(camera.position);
+      if (moved > 1e-4) {
+        g.visible = false;
+        return;
+      }
     }
     g.visible = true;
     // viewer position + axes in this group's (unrotated) space
@@ -780,8 +855,8 @@ function Sheet({ index, track, total, active, playingIndex, pianoRef, bodies }) 
       </mesh>
       {hover && active && (
         <Html center position={[0, SHEET_H / 2 + 0.55, 0]} zIndexRange={[0, 0]} style={{ pointerEvents: 'none' }}>
-          <div className="record-label">
-            <span>{track.title}</span>
+          <div className={`record-label${track.cover ? ' is-cover' : ''}`}>
+            <span>{track.title}{track.cover && <b>Cover</b>}</span>
             <em>{onDesk ? 'click to stop' : 'click, drag onto the piano, or throw it'}</em>
           </div>
         </Html>

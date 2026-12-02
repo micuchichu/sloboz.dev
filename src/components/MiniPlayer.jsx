@@ -78,7 +78,7 @@ export default function MiniPlayer() {
               onClick={() => (i === s.current ? acoustics.toggle() : acoustics.play(i))}
             >
               <span className="mini-no">{String(i + 1).padStart(2, '0')}</span>
-              <span className="mini-name">{t.title}</span>
+              <span className="mini-name"><span>{t.title}</span>{t.cover && <b className="mini-cover">cover</b>}</span>
               <span className="mini-len">{fmt(t.song.duration)}</span>
             </button>
           </li>

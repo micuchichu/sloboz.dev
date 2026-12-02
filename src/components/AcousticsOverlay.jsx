@@ -169,7 +169,7 @@ export default function AcousticsOverlay({ onExit }) {
           {track ? (
             <>
               <span className="imm-state">{s.playing ? 'Playing' : 'Paused'}</span>
-              <span className="imm-title">{track.title}</span>
+              <span className="imm-title"><span>{track.title}</span>{track.cover && <b className="imm-cover">Cover</b>}</span>
               <span className="imm-time" ref={timeRef} />
             </>
           ) : (
