@@ -10,7 +10,23 @@ const FILES = import.meta.glob('/acoustics/*.mid', { query: '?url', import: 'def
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+// The colour of each song's notes, by file name. Covers not listed here are
+// red; my own pieces not listed here take the theme's colour.
+const WHITE = '#f4f1ea', BLUE = '#4f86ff', LIGHT_BLUE = '#8fd0ff', GRAY = '#9aa0a8', RED = '#ff4057';
+const SONG_COLORS = {
+  curiosity: WHITE,
+  falling: LIGHT_BLUE,
+  lost: GRAY,
+  'money so big - yeat': BLUE,
+};
+
 function describeFile(path) {
+  const { title, when, clock, cover } = describeName(path);
+  const base = path.split('/').pop().replace(/\.mid$/i, '');
+  return { title, when, clock, cover, color: SONG_COLORS[base] ?? (cover ? RED : undefined) };
+}
+
+function describeName(path) {
   const base = path.split('/').pop().replace(/\.mid$/i, '');
   const m = base.match(/^Clip (\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})$/); // Embers Piano naming
   if (m) {
@@ -26,6 +42,10 @@ function describeFile(path) {
   return { title, when: null, clock: null, cover };
 }
 
+// Single-colour themes keep their one colour for the notes
+const MONOCHROME = new Set(['mono', 'sketch', 'plate', 'sodium']);
+export const noteColor = (track, palette) => (!track?.color || MONOCHROME.has(palette.id) ? palette.accent : track.color);
+
 function readVolume() {
   try {
     const v = parseFloat(localStorage.getItem('sloboz-volume'));
@@ -39,7 +59,7 @@ export const engine = new PianoEngine();
 
 let state = {
   status: 'idle',      // idle | loading | ready | error
-  tracks: [],          // [{ path, title, when, clock, cover, song }]
+  tracks: [],          // [{ path, title, when, clock, cover, color, song }]
   current: -1,         // index of the track on the piano, -1 = none
   playing: false,
   volume: readVolume(),

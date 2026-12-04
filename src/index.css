@@ -2420,7 +2420,7 @@ body:has(.crt-startup) { background: #000; }
 .mini-progress i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--song, var(--accent));
   transform-origin: 0 50%;
   transform: scaleX(0);
 }
@@ -2572,7 +2572,7 @@ body:has(.crt-startup) { background: #000; }
 }
 
 .seek-layer span { flex: 1; min-width: 0; background: var(--line-strong); }
-.seek-played span { background: var(--accent); }
+.seek-played span { background: var(--song, var(--accent)); }
 
 .imm-seek input[type='range'] {
   -webkit-appearance: none;

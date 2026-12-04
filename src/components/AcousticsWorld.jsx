@@ -9,7 +9,7 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { acoustics, engine, useAcoustics } from '../lib/acousticsStore';
+import { acoustics, engine, useAcoustics, noteColor } from '../lib/acousticsStore';
 import { getPalette } from '../lib/palettes';
 import { floatStep, restingSpot, BAND_MIN, BAND_MAX, SPIN_DRAG, MAX_THROW } from '../lib/sheetFloat';
 import { PaperFlex, paperMaterial, PAPER_SEGMENTS } from '../lib/paperBend';
@@ -519,7 +519,7 @@ function Bricks() {
     b.rx = b.ry = b.rz = 0;
     // Additive, so this is also the brick's opacity: harder notes glow more
     b.bright = 0.3 + vel * 0.4;
-    b.color.set(getPalette().accent);
+    b.color.set(noteColor(acoustics.get().tracks[acoustics.get().current], getPalette()));
   };
 
   useFrame((_, delta) => {

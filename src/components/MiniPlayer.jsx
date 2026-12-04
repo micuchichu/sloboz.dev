@@ -3,7 +3,8 @@
 // songs to switch to, and a button that tucks it away into a small tab.
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Minus, Music2 } from 'lucide-react';
-import { acoustics, engine, useAcoustics } from '../lib/acousticsStore';
+import { acoustics, engine, useAcoustics, noteColor } from '../lib/acousticsStore';
+import { usePalette } from '../lib/palettes';
 
 const fmt = (s) => {
   const t = Math.max(0, Math.floor(s));
@@ -15,6 +16,7 @@ let tuckedAway = false;
 
 export default function MiniPlayer() {
   const s = useAcoustics();
+  const palette = usePalette();
   const [hidden, setHidden] = useState(tuckedAway);
   const barRef = useRef(null);
   const timeRef = useRef(null);
@@ -66,7 +68,7 @@ export default function MiniPlayer() {
           <span className="mini-time" ref={timeRef} />
         </div>
       </div>
-      <div className="mini-progress" aria-hidden="true"><i ref={barRef} /></div>
+      <div className="mini-progress" aria-hidden="true" style={{ '--song': noteColor(track, palette) }}><i ref={barRef} /></div>
 
       <ol className="mini-list" aria-label="Songs">
         {s.tracks.map((t, i) => (

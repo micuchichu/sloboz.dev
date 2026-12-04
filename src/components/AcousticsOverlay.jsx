@@ -2,7 +2,8 @@
 // fades in while the pointer moves and fades out again after a moment.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume1, Volume2, VolumeX } from 'lucide-react';
-import { acoustics, engine, useAcoustics, trackCount } from '../lib/acousticsStore';
+import { acoustics, engine, useAcoustics, trackCount, noteColor } from '../lib/acousticsStore';
+import { usePalette } from '../lib/palettes';
 import { ROOMS } from '../lib/pianoSynth';
 
 const fmtTime = (s) => {
@@ -16,6 +17,7 @@ const fmtTime = (s) => {
 const BARS = 140;
 
 function SeekBar({ track }) {
+  const palette = usePalette();
   const inputRef = useRef(null);
   const playedRef = useRef(null);
   const scrubbing = useRef(false);
@@ -57,7 +59,7 @@ function SeekBar({ track }) {
 
   const strip = bars.map((h, i) => <span key={i} style={{ height: `${h * 100}%` }} />);
   return (
-    <div className="imm-seek">
+    <div className="imm-seek" style={{ '--song': noteColor(track, palette) }}>
       <div className="seek-bars" aria-hidden="true">
         <div className="seek-layer">{strip}</div>
         <div className="seek-layer seek-played" ref={playedRef}>{strip}</div>
